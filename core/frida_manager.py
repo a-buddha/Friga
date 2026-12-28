@@ -4,12 +4,12 @@ processes and attach to or spawn an app. The blocking calls run on worker thread
 and frida's own callbacks come back to the UI thread over signals.
 
 Spawn is early instrumentation done the way `frida -f` does it: spawn the process
-(created suspended), attach, load the script, and resume — all back-to-back on one
+(created suspended), attach, load the script, and resume - all back-to-back on one
 worker thread. The suspend window is milliseconds, so hooks (anti-root, SSL
 unpinning) are in place before the app's first line runs, and Android's activity
 watchdog never gets a chance to kill a process that's sitting frozen. Holding a
-spawn suspended while waiting for a human to press Run does NOT work — Android
-terminates the app after a few seconds — so the script must be prepared first.
+spawn suspended while waiting for a human to press Run does NOT work - Android
+terminates the app after a few seconds - so the script must be prepared first.
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def _friendly_error(exc: Exception) -> str:
             "frida-server panel first."
         )
     if isinstance(exc, frida.ProcessNotFoundError):
-        return "Target process not found — it may have exited."
+        return "Target process not found - it may have exited."
     if isinstance(exc, frida.PermissionDeniedError):
         return "Permission denied by frida-server (is it running as root?)."
     if isinstance(exc, frida.InvalidArgumentError):
@@ -166,7 +166,7 @@ class ScriptRunWorker(QThread):
             script = self._session.create_script(self._source)
             script.on("message", self._on_message)  # before load, to catch early output
             # frida-python grabs type:"log" messages itself before "message" ever sees
-            # them and prints them to this process's own stdout/stderr by default — so
+            # them and prints them to this process's own stdout/stderr by default - so
             # console.log/warn/error need this override or they never reach the GUI.
             script.set_log_handler(self._on_log)
             script.load()
@@ -261,13 +261,13 @@ class FridaManager(QObject):
             return
         if self.has_session:
             self.detach()
-        # Only build a script when the editor actually has one — otherwise the
+        # Only build a script when the editor actually has one - otherwise the
         # bridge prepend alone would make an "empty" spawn load a bridge-only script.
         if source.strip():
             final_source, self._line_offset = _assemble(source, inject_java)
             if inject_java and read_java_bridge() is None:
                 self.log.emit(
-                    "Java bridge bundle missing — 'Java' will be undefined in the script.",
+                    "Java bridge bundle missing - 'Java' will be undefined in the script.",
                     "warning",
                 )
         else:
@@ -299,7 +299,7 @@ class FridaManager(QObject):
 
     def run_script(self, source: str, inject_java: bool = True) -> None:
         if not self.has_session:
-            self._on_error("No active session — attach to or spawn a process first.")
+            self._on_error("No active session - attach to or spawn a process first.")
             return
         if not source.strip():
             self.log.emit("Nothing to run: the script is empty.", "warning")
@@ -311,7 +311,7 @@ class FridaManager(QObject):
         final_source, self._line_offset = _assemble(source, inject_java)
         if inject_java and read_java_bridge() is None:
             self.log.emit(
-                "Java bridge bundle missing — 'Java' will be undefined in the script.",
+                "Java bridge bundle missing - 'Java' will be undefined in the script.",
                 "warning",
             )
 
@@ -361,7 +361,7 @@ class FridaManager(QObject):
             self._script = script
             self.script_state_changed.emit(True)
             self.log.emit(
-                f"Spawned {name} (PID {pid}) — script injected before startup, resumed.",
+                f"Spawned {name} (PID {pid}) - script injected before startup, resumed.",
                 "success",
             )
         else:
@@ -373,7 +373,7 @@ class FridaManager(QObject):
 
     def _on_script_message(self, message: dict, data: object) -> None:
         # Runs on a frida thread; emitting a signal hops back to the UI thread.
-        # console.log/warn/error never show up here — frida intercepts type:"log"
+        # console.log/warn/error never show up here - frida intercepts type:"log"
         # messages before "message" callbacks run and hands them to the script's log
         # handler instead. See _on_script_log for that path.
         msg_type = message.get("type")
@@ -397,7 +397,7 @@ class FridaManager(QObject):
                     pass
 
     def _on_script_log(self, level: str, text: str) -> None:
-        # Runs on a frida thread (via Script.set_log_handler, not "message" — see
+        # Runs on a frida thread (via Script.set_log_handler, not "message" - see
         # ScriptRunWorker.run). This is what actually carries console.log/warn/error.
         mapped = {"warning": "warning", "error": "error"}.get(level, "info")
         self.message.emit(text, mapped)

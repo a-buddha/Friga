@@ -1,0 +1,4 @@
+# Tooling for tests + CI (not needed to run the app).
+pytest>=8.0
+ruff>=0.6
+pyinstaller>=6.0

@@ -1,5 +1,5 @@
 """ Talking to ADB to find connected Android devices.
-``adb devices`` can block, so the scan runs on a worker thread and 
+``adb devices`` can block, so the scan runs on a worker thread and
 reports back over signals. The GUI never shells out on the main thread """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from PyQt6.QtCore import QObject, QThread, pyqtSignal
 
 from .resources import is_windows, resolve_adb
 
-# To stop any subprocess flashing windows 
+# To stop any subprocess flashing windows
 _CREATE_NO_WINDOW = 0x08000000 if is_windows() else 0
 
 # To not let a device hang forever
@@ -26,7 +26,7 @@ class DeviceStatus(str, Enum):
     UNKNOWN = "unknown"
 
     @classmethod
-    def from_adb(cls, raw: str) -> "DeviceStatus":
+    def from_adb(cls, raw: str) -> DeviceStatus:
         try:
             return cls(raw)
         except ValueError:
@@ -46,8 +46,8 @@ class DeviceStatus(str, Enum):
 class Device:
     serial: str
     status: DeviceStatus
-    model: str = "—"
-    android_version: str = "—"
+    model: str = "-"
+    android_version: str = "-"
 
     @property
     def is_usable(self) -> bool:
@@ -89,14 +89,14 @@ def parse_devices(output: str) -> list[tuple[str, DeviceStatus]]:
 def _query_prop(serial: str, prop: str) -> str:
     try:
         result = run_adb(["shell", "getprop", prop], serial=serial)
-        return result.stdout.strip() or "—"
+        return result.stdout.strip() or "-"
     except (subprocess.SubprocessError, OSError):
-        return "—"
+        return "-"
 
 
 class DeviceScanWorker(QThread):
-    scanned = pyqtSignal(list)  
-    log = pyqtSignal(str, str)  
+    scanned = pyqtSignal(list)
+    log = pyqtSignal(str, str)
     failed = pyqtSignal(str)
 
     def run(self) -> None:
@@ -135,7 +135,7 @@ class DeviceScanWorker(QThread):
 class AdbManager(QObject):
 
     devices_updated = pyqtSignal(list)
-    log = pyqtSignal(str, str)          
+    log = pyqtSignal(str, str)
     error = pyqtSignal(str)
 
     def __init__(self, parent: QObject | None = None) -> None:

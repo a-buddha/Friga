@@ -2,7 +2,7 @@
 
 Every icon the UI needs is referenced by a semantic name here, so the actual glyph
 set is swappable in one place. If qtawesome isn't installed the helpers return an
-empty QIcon rather than raising — the app stays usable, just text-only.
+empty QIcon rather than raising - the app stays usable, just text-only.
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ _GLYPHS = {
     "target": "fa5s.crosshairs",
     "script": "fa5s.code",
     "patcher": "fa5s.syringe",       # injecting the gadget
+    "intercept": "fa5s.exchange-alt",
     "settings": "fa5s.cog",
     "about": "fa5s.info-circle",
     "brand": "fa5s.user-secret",     # red-team mark

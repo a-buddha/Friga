@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 # PyInstaller recipe for Friga. Onedir build (dist/Friga/Friga.exe + _internal/).
 # Onedir on purpose: bundled/ is ~450 MB, onefile would re-extract it every launch
-# — and QtWebEngine (which hosts the Monaco editor) is not reliable under onefile
+# - and QtWebEngine (which hosts the Monaco editor) is not reliable under onefile
 # either, since QtWebEngineProcess.exe has to sit on disk beside its resources.
 # Writable data (scripts/, output/, keystore/) is made next to the .exe at runtime.
 #   build:  pyinstaller friga.spec --noconfirm
@@ -12,9 +12,9 @@ from PyInstaller.utils.hooks import collect_data_files
 
 datas = [
     ("bundled", "bundled"),
-    # assets/ carries the fonts (Inter + JetBrains Mono) *and* assets/monaco
-    # (~23 MB: the vendored Monaco editor + Frida .d.ts typings), served over the
-    # friga:// scheme.
+    # assets/ carries the fonts (Inter + JetBrains Mono), assets/scripts (the
+    # read-only built-in starter scripts) and assets/monaco (~23 MB: the vendored
+    # Monaco editor + Frida .d.ts typings, served over the friga:// scheme).
     ("assets", "assets"),
 ]
 # qtawesome ships its icon fonts + charmaps as package data; without these the

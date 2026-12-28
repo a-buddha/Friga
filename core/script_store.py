@@ -1,16 +1,95 @@
-""" Saving and loading the user's Frida scripts.
-Each script is just a .js file under scripts/. No Qt in here so it's easy to test
-on its own """
+""" Saving and loading Frida scripts.
+Two libraries live here. The user's own scripts are plain .js files under scripts/
+(writable, next to the exe when frozen). The built-in starter scripts ship read-only
+under assets/scripts/ and carry a small header block that describes them. No Qt in
+here so it's easy to test on its own """
 
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
-from .resources import SCRIPTS_DIR
+from .resources import BUILTIN_SCRIPTS_DIR, SCRIPTS_DIR
 
 _EXT = ".js"
 _SAFE_NAME = re.compile(r"^[\w .\-]+$")
+
+# Category order in the library tree; anything else sorts after these.
+CATEGORY_ORDER = (
+    "Network",
+    "Root & Jailbreak",
+    "Anti-Instrumentation",
+    "Crypto",
+    "Storage",
+    "Debugging",
+)
+
+# The header is the first /** ... */ block, one "@key value" per line.
+_HEADER = re.compile(r"^\s*/\*\*(.*?)\*/", re.DOTALL)
+_TAG = re.compile(r"^\s*\*?\s*@(\w+)\s+(.+?)\s*$")
+
+
+@dataclass(frozen=True)
+class BuiltinScript:
+    path: Path
+    name: str
+    category: str
+    platform: str
+    description: str
+    source: str
+    author: str
+
+
+def parse_header(text: str) -> dict[str, str]:
+    match = _HEADER.match(text)
+    if not match:
+        return {}
+    tags: dict[str, str] = {}
+    for line in match.group(1).splitlines():
+        tag = _TAG.match(line)
+        if tag:
+            tags[tag.group(1).lower()] = tag.group(2)
+    return tags
+
+
+def _category_key(category: str) -> tuple[int, str]:
+    try:
+        return CATEGORY_ORDER.index(category), ""
+    except ValueError:
+        return len(CATEGORY_ORDER), category.lower()
+
+
+def list_builtin_scripts(directory: Path | None = None) -> list[BuiltinScript]:
+    """Every built-in script, sorted by category then name."""
+    root = directory or BUILTIN_SCRIPTS_DIR
+    if not root.is_dir():
+        return []
+    scripts = []
+    for path in root.glob(f"*{_EXT}"):
+        if not path.is_file():
+            continue
+        try:
+            tags = parse_header(path.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        scripts.append(BuiltinScript(
+            path=path,
+            name=tags.get("name") or path.stem.replace("-", " ").title(),
+            category=tags.get("category", "Other"),
+            platform=tags.get("platform", ""),
+            description=tags.get("description", ""),
+            source=tags.get("source", ""),
+            author=tags.get("author", ""),
+        ))
+    return sorted(scripts, key=lambda s: (_category_key(s.category), s.name.lower()))
+
+
+def load_builtin(script: BuiltinScript) -> str:
+    try:
+        return script.path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ScriptStoreError(f"Could not read '{script.name}': {exc}") from exc
 
 
 class ScriptStoreError(Exception):

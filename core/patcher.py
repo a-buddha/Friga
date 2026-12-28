@@ -160,7 +160,7 @@ def _inject_loadlibrary(smali: Path) -> None:
         ".end method",
         "",
     ]
-    idx = next((k for k, l in enumerate(lines) if l.strip().startswith(".method ")), None)
+    idx = next((k for k, ln in enumerate(lines) if ln.strip().startswith(".method ")), None)
     if idx is None:
         lines += [""] + new_clinit
     else:
@@ -211,7 +211,7 @@ class PatchWorker(QThread):
         abi = _choose_abi(self._apk, self._serial)
         arch = frida_arch_for_abi(abi)
         if arch is None:
-            self.failed.emit(f"Unsupported ABI '{abi}' — no matching frida-gadget.")
+            self.failed.emit(f"Unsupported ABI '{abi}' - no matching frida-gadget.")
             return
         self.log.emit(f"Using ABI '{abi}' → gadget arch '{arch}'.", "info")
 
@@ -303,7 +303,7 @@ class PatchWorker(QThread):
             return True
         # A re-signed app clashes with an existing install so remove and retry.
         if package and ("INSTALL_FAILED_UPDATE_INCOMPATIBLE" in out or "signatures do not match" in out):
-            self.log.emit("Existing install has a different signature — reinstalling…", "warning")
+            self.log.emit("Existing install has a different signature - reinstalling…", "warning")
             run_adb(["uninstall", package], serial=self._serial, timeout=60)
             r = run_adb(["install", str(apk)], serial=self._serial, timeout=_STEP_TIMEOUT)
             if r.returncode == 0 and "Success" in ((r.stdout or "") + (r.stderr or "")):
@@ -342,7 +342,7 @@ class Patcher(QObject):
         worker.start()
 
     def _on_ok(self, package: str) -> None:
-        self.log.emit(f"Done. Installed '{package}' — launch it and attach with Frida.", "success")
+        self.log.emit(f"Done. Installed '{package}' - launch it and attach with Frida.", "success")
         self.finished.emit(package)
 
     def _on_failed(self, message: str) -> None:

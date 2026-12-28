@@ -1,14 +1,14 @@
 // Monaco bootstrap for Friga's script editor.
 //
 // Talks to the Python side over QWebChannel (the `bridge` object registered by
-// ui/editor/monaco_editor.py). Python never reads the editor synchronously — every
+// ui/editor/monaco_editor.py). Python never reads the editor synchronously - every
 // change is pushed here to a mirror on the Python side, which is what
 // ScriptEditorPanel.script_text() returns.
 //
 // Workers are NOT configured here on purpose: vs/editor/editor.main.js installs its
 // own self.MonacoEnvironment.getWorker, building each worker from a Blob URL. That
 // only works because the page is served over the friga:// scheme with CorsEnabled +
-// SecureScheme set — see MonacoScheme in monaco_editor.py. Without the TS worker
+// SecureScheme set - see MonacoScheme in monaco_editor.py. Without the TS worker
 // there is no IntelliSense, so if completions ever go missing, suspect the scheme
 // flags before suspecting this file.
 
@@ -176,7 +176,7 @@
         },
 
         resetText: function (text) {
-            // Hard reset — used for "New", where losing undo history is intended.
+            // Hard reset - used for "New", where losing undo history is intended.
             if (!editor) { return; }
             suppressChange = true;
             editor.setValue(text);

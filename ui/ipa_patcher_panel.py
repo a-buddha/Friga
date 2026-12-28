@@ -1,4 +1,4 @@
-""" IPA patcher panel — design preview only.
+""" IPA patcher panel - design preview only.
 Mirrors the APK patcher's layout so the iOS workflow has parity, but nothing runs:
 patching an IPA needs macOS and a jailbroken device, which is out of scope. The
 patch button is disabled and everything here is just a mock-up of what it would be """

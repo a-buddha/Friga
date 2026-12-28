@@ -1,4 +1,4 @@
-""" Friga theming — a registry of palettes with live switching.
+""" Friga theming - a registry of palettes with live switching.
 
 The look is the soft-dark app-launcher one (Steam / Epic): layered surfaces,
 rounded corners, a left nav rail, cards, and one accent carrying the emphasis.
@@ -9,16 +9,16 @@ theme-independent module constants, but the *colour* names (FG, ACCENT, SUCCESS�
 are served through the module-level __getattr__ below, which forwards to the
 current Theme. So a panel that reads ``theme.SUCCESS`` at call time always gets
 the active theme's value. Widgets that *bake* a colour in (qtawesome icons, the
-console's HTML, device-status cells, the Monaco editor) can't be served that way —
+console's HTML, device-status cells, the Monaco editor) can't be served that way -
 they listen to ``theme.bus.changed`` and repaint.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from string import Template
 
 from PyQt6.QtCore import QObject, pyqtSignal
-from string import Template
 
 from core.log_manager import LogLevel
 
@@ -390,6 +390,15 @@ QListWidget {
 QListWidget::item { padding: 7px 10px; border-radius: $R_SM; }
 QListWidget::item:selected { background-color: $ACCENT_SUBTLE; color: $ACCENT; }
 QListWidget::item:hover:!selected { background-color: $SURFACE_HOVER; }
+
+/* Trees (script library) -------------------------------------------------- */
+QTreeWidget, QTreeView {
+    background-color: $BG_SUNKEN; border: 1px solid $BORDER;
+    border-radius: $R_MD; padding: 4px;
+}
+QTreeWidget::item, QTreeView::item { padding: 5px 4px; border-radius: $R_SM; }
+QTreeWidget::item:selected, QTreeView::item:selected { background-color: $ACCENT_SUBTLE; color: $ACCENT; }
+QTreeWidget::item:hover:!selected, QTreeView::item:hover:!selected { background-color: $SURFACE_HOVER; }
 
 /* Text surfaces ----------------------------------------------------------- */
 QTextEdit, QPlainTextEdit {

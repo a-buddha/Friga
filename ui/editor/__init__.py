@@ -8,8 +8,8 @@ does not care which it is handed.
 The Monaco import happens *here, at module import time*, on purpose. Qt refuses to
 load QtWebEngineWidgets once a QApplication exists, so importing it lazily inside
 create_editor() would quietly downgrade every user to the fallback editor depending
-on nothing but import order. Importing eagerly means `import ui.editor` — which
-main.py does before building the QApplication — settles it once, and any entry point
+on nothing but import order. Importing eagerly means `import ui.editor` - which
+main.py does before building the QApplication - settles it once, and any entry point
 that gets the order wrong gets a loud, specific reason instead of a mystery.
 """
 
@@ -36,7 +36,7 @@ def register_scheme() -> None:
     """Register the friga:// scheme Monaco is served over.
 
     Must be called before the QApplication is constructed. No-op when QtWebEngine
-    isn't importable — create_editor() falls back in that case.
+    isn't importable - create_editor() falls back in that case.
     """
     if _register_scheme is not None:
         _register_scheme()
@@ -54,18 +54,18 @@ def create_editor(
         try:
             return MonacoEditor(initial_text, parent), None
         except Exception as exc:  # missing assets, scheme failure, …
-            reason = f"Monaco editor failed to start ({exc}) — using QScintilla."
+            reason = f"Monaco editor failed to start ({exc}) - using QScintilla."
     elif _MONACO_IMPORT_ERROR and "before a QCoreApplication" in _MONACO_IMPORT_ERROR:
-        # Not an environment limitation — a startup-order bug in whatever built
+        # Not an environment limitation - a startup-order bug in whatever built
         # the QApplication. Say so, rather than pretending WebEngine is missing.
         reason = (
             "QtWebEngine was imported after the QApplication was created, so the "
-            "Monaco editor is unavailable — import ui.editor (or call "
+            "Monaco editor is unavailable - import ui.editor (or call "
             "register_scheme()) before constructing QApplication. Using QScintilla."
         )
     else:
         reason = (
-            f"QtWebEngine unavailable ({_MONACO_IMPORT_ERROR}) — using the "
+            f"QtWebEngine unavailable ({_MONACO_IMPORT_ERROR}) - using the "
             "QScintilla editor."
         )
 
