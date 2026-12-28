@@ -37,7 +37,7 @@ class TitleBar(QWidget):
         row.addWidget(title)
         row.addSpacing(12)
 
-        # project actions — kept from the old menu/toolbar so nothing is lost
+        # project actions - kept from the old menu/toolbar so nothing is lost
         self._action_btns: list[tuple[QToolButton, str]] = []
         for name, tip, signal in (
             ("new", "New project", self.newProject),
@@ -102,7 +102,7 @@ class TitleBar(QWidget):
     # (startSystemMove) once the pointer moves past a small threshold. Deferring it
     # keeps double-click-to-maximise working (startSystemMove would otherwise grab
     # the mouse before the second click), and the native move is what enables Aero
-    # Snap — dragging to an edge tiles, dragging to the top maximises.
+    # Snap - dragging to an edge tiles, dragging to the top maximises.
     def mousePressEvent(self, event) -> None:
         if self._frameless and event.button() == Qt.MouseButton.LeftButton:
             self._press_pos = event.position().toPoint()

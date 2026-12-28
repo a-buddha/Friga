@@ -2,7 +2,7 @@
 
 The rounded outer corners of the launcher look need a frameless, translucent
 top-level: a transparent margin band around an opaque, rounded #appRoot. That band
-is the resize grip — the interior is covered by #appRoot, so only the band delivers
+is the resize grip - the interior is covered by #appRoot, so only the band delivers
 mouse events to the window itself.
 
 Move and resize are handed to the OS via QWindow.startSystemMove /
@@ -12,7 +12,7 @@ they manage the resize cursor themselves, so the window docks like a normal one 
 the cursor never gets stuck.
 
 Escape hatch: set FRIGA_FRAMELESS=0 to keep a native OS frame (square corners, OS
-everything) while every internal style stays the same — a fallback for the case
+everything) while every internal style stays the same - a fallback for the case
 where a translucent frameless top-level hosting the QWebEngineView editor misbehaves
 on a given GPU/driver, which can't be verified without a real display.
 """
@@ -130,7 +130,7 @@ class FramelessWindow(QWidget):
             edges = self._edges_at(event.position().toPoint())
             handle = self.windowHandle()
             if edges and handle is not None:
-                # The OS runs the resize loop — this is what makes edge-snapping work.
+                # The OS runs the resize loop - this is what makes edge-snapping work.
                 handle.startSystemResize(edges)
                 return
         super().mousePressEvent(event)

@@ -24,7 +24,7 @@ from ui import theme
 
 
 class ProcessPanel(QWidget):
-    # (serial, package) — the window fulfils this by grabbing the current editor
+    # (serial, package) - the window fulfils this by grabbing the current editor
     # script and spawning with it, so hooks land before the app starts.
     spawnRequested = pyqtSignal(str, str)
 

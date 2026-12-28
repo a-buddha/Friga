@@ -17,6 +17,13 @@ bundled/
 # Runtime-generated data (created next to the app on first use)
 output/
 keystore/
+# Your own saved scripts (the shipped starter scripts live in assets/scripts/).
+# Leading slash anchors this to the repo root; without it, assets/scripts/ would be ignored too.
+/scripts/
+
+# PyInstaller build output
+build/
+dist/
 
 # Personal bug bounty project
 bug_bounty/
@@ -27,3 +34,6 @@ bug_bounty/
 # OS
 .DS_Store
 *:Zone.Identifier
+
+# Local proxy CA exports used for testing
+*.der

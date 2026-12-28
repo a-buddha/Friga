@@ -1,8 +1,8 @@
-""" The main window — a launcher-style shell.
+""" The main window - a launcher-style shell.
 
 Layout: a custom title bar on top; a left nav rail that switches a stack of pages
 (Devices / Target / Script / Patcher / Settings); a persistent console below the
-pages; and a status strip along the bottom. The old dock layout is gone — the same
+pages; and a status strip along the bottom. The old dock layout is gone - the same
 panels now live inside cards on their pages, and the managers wire together exactly
 as before (device selection drives the server/process/patcher panels; everything
 logs to the console).
@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import (
 
 from core.adb_manager import AdbManager
 from core.frida_manager import FridaManager, SessionInfo
+from core.interception import InterceptionManager
 from core.log_manager import LogLevel, LogManager
 from core.patcher import Patcher
 from core.server_deployer import ServerDeployer
@@ -37,6 +38,7 @@ from ui import theme
 from ui.apk_patcher_panel import ApkPatcherPanel
 from ui.console_panel import ConsolePanel
 from ui.device_panel import DevicePanel
+from ui.intercept_panel import InterceptPanel
 from ui.ipa_patcher_panel import IpaPatcherPanel
 from ui.process_panel import ProcessPanel
 from ui.script_editor import ScriptEditorPanel
@@ -65,7 +67,8 @@ class MainWindow(FramelessWindow):
         self.server_deployer = ServerDeployer(self)
         self.frida_manager = FridaManager(self)
         self.patcher = Patcher(self)
-        for mgr in (self.adb_manager, self.server_deployer, self.frida_manager, self.patcher):
+        self.interception = InterceptionManager(self)
+        for mgr in (self.adb_manager, self.server_deployer, self.frida_manager, self.patcher, self.interception):
             mgr.log.connect(self._on_core_log)
             mgr.error.connect(self._flash_status)
         self.frida_manager.message.connect(self._on_core_log)
@@ -78,12 +81,14 @@ class MainWindow(FramelessWindow):
         self.script_editor.log.connect(self._on_core_log)
         self.apk_patcher_panel = ApkPatcherPanel(self.patcher)
         self.ipa_patcher_panel = IpaPatcherPanel()
+        self.intercept_panel = InterceptPanel(self.interception)
         self.console_panel = ConsolePanel(self.log_manager)
 
         # selected device drives the dependent panels (unchanged behaviour)
         self.device_panel.device_selected.connect(self.server_panel.set_device)
         self.device_panel.device_selected.connect(self.process_panel.set_device)
         self.device_panel.device_selected.connect(self.apk_patcher_panel.set_device)
+        self.device_panel.device_selected.connect(self.intercept_panel.set_device)
         self.server_deployer.deployed.connect(lambda _pid: self.process_panel.refresh())
         # Spawn pulls the current editor script and injects it before startup.
         self.process_panel.spawnRequested.connect(self._on_spawn_requested)
@@ -127,6 +132,8 @@ class MainWindow(FramelessWindow):
         self._pages.addWidget(self._page_script())
         self.nav.add_item("patcher", "Patcher")
         self._pages.addWidget(self._page_patcher())
+        self.nav.add_item("intercept", "Intercept")
+        self._pages.addWidget(self._page_intercept())
         self.nav.add_stretch()
         self.nav.add_item("settings", "Settings")
         self._pages.addWidget(self._page_settings())
@@ -192,11 +199,21 @@ class MainWindow(FramelessWindow):
         page, layout = self._page("Patcher")
         apk_card = Card("APK patcher", "Inject frida-gadget into an APK for non-rooted testing.")
         apk_card.add(self.apk_patcher_panel)
-        ipa_card = Card("IPA patcher", "iOS — design preview only.")
+        ipa_card = Card("IPA patcher", "iOS - design preview only.")
         ipa_card.add(self.ipa_patcher_panel)
         layout.addWidget(apk_card)
         layout.addWidget(ipa_card)
         layout.addStretch(1)
+        return page
+
+    def _page_intercept(self) -> QWidget:
+        page, layout = self._page("Intercept")
+        card = Card(
+            "Proxy & pinning",
+            "Route the device through your proxy and triage the app's TLS stack.",
+        )
+        card.add(self.intercept_panel, 1)
+        layout.addWidget(card, 1)
         return page
 
     def _page_settings(self) -> QWidget:
@@ -218,11 +235,11 @@ class MainWindow(FramelessWindow):
 
         card = Card("About Friga")
         about = QLabel(
-            "<b>Friga</b> — a desktop front-end for Frida, for Android mobile-security "
+            "<b>Friga</b> - a desktop front-end for Frida, for Android mobile-security "
             "testing without the command line.<br><br>"
-            "Device discovery · frida-server deployment · process attach/spawn · a "
-            "Monaco script editor with the Frida API typed in · one-click APK "
-            "gadget-patching · log search."
+            "Device discovery, frida-server deployment, process attach/spawn, a "
+            "Monaco script editor with the Frida API typed in, one-click APK "
+            "gadget-patching, log search."
         )
         about.setWordWrap(True)
         about.setObjectName("cardSub")
@@ -397,7 +414,7 @@ class MainWindow(FramelessWindow):
 
     def _update_title(self) -> None:
         name = os.path.basename(self._project_path) if self._project_path else None
-        self.setWindowTitle(f"Friga — {name}" if name else "Friga")
+        self.setWindowTitle(f"Friga - {name}" if name else "Friga")
 
     def _on_core_log(self, message: str, level_value: str) -> None:
         try:

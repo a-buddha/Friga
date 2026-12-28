@@ -5,7 +5,7 @@ device is the active one """
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
     QAbstractItemView,
@@ -35,6 +35,9 @@ def _status_colour(status: DeviceStatus) -> str:
 
 _HEADERS = ["Serial", "Model", "Android", "Status"]
 
+# distinct from any serial or None, so the very first selection always emits
+_UNSET = object()
+
 
 class DevicePanel(QWidget):
     # The selected serial, or None when nothing is selected.
@@ -46,6 +49,9 @@ class DevicePanel(QWidget):
         self._devices: list[Device] = []
         # serial an opened project asked for; re-applied each scan until it shows up
         self._pending_serial: str | None = None
+        # last value handed downstream, so a populate that reuses a row index for a
+        # different device still re-syncs (Qt suppresses the selection signal there)
+        self._last_emitted: object = _UNSET
 
         self._table = QTableWidget(0, len(_HEADERS))
         self._table.setHorizontalHeaderLabels(_HEADERS)
@@ -122,7 +128,7 @@ class DevicePanel(QWidget):
         if not devices:
             self._summary.setText("No devices found.")
         else:
-            self._summary.setText(f"{len(devices)} device(s) — {usable} ready to use.")
+            self._summary.setText(f"{len(devices)} device(s) - {usable} ready to use.")
 
         self._restore_or_autoselect(previous)
 
@@ -136,20 +142,35 @@ class DevicePanel(QWidget):
                 (i for i, d in enumerate(self._devices) if d.serial == previous and d.is_usable),
                 -1,
             )
-        # requested device showed up — stop forcing it
+        # requested device showed up - stop forcing it
         if target_row >= 0 and previous == self._pending_serial:
             self._pending_serial = None
         if target_row < 0:
             target_row = next(
                 (i for i, d in enumerate(self._devices) if d.is_usable), -1
             )
+        # Drive the selection with signals blocked, then emit explicitly: when a
+        # new device reuses the previously-selected row index, selectRow() is a
+        # no-op and Qt never fires itemSelectionChanged, which used to leave the
+        # app pointing at the closed device and the row looking unclickable.
+        self._table.blockSignals(True)
         if target_row >= 0:
             self._table.selectRow(target_row)
         else:
-            self.device_selected.emit(None)
+            self._table.clearSelection()
+            self._table.setCurrentCell(-1, -1)
+        self._table.blockSignals(False)
+
+        serial = self._devices[target_row].serial if target_row >= 0 else None
+        self._emit_selection(serial)
+
+    def _emit_selection(self, serial: str | None) -> None:
+        if serial != self._last_emitted:
+            self._last_emitted = serial
+            self.device_selected.emit(serial)
 
     def _on_selection_changed(self) -> None:
-        self.device_selected.emit(self.selected_serial)
+        self._emit_selection(self.selected_serial)
 
     def _set_cell(self, row: int, col: int, text: str) -> None:
         self._table.setItem(row, col, QTableWidgetItem(text))

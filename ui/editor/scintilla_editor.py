@@ -1,4 +1,4 @@
-""" QScintilla script editor — the fallback when QtWebEngine isn't available.
+""" QScintilla script editor - the fallback when QtWebEngine isn't available.
 
 This is the editor Friga shipped before Monaco. It stays in the tree because a
 frozen build that failed to package QtWebEngine would otherwise show a blank pane
@@ -131,7 +131,7 @@ class ScintillaEditor(QWidget):
 
     def set_error_markers(self, errors: list[dict], line_offset: int = 0) -> None:
         # QScintilla has indicators, but no gutter diagnostics worth the wiring for
-        # a fallback path — surfacing the line is enough to be useful.
+        # a fallback path - surfacing the line is enough to be useful.
         for error in errors[:1]:
             self.reveal_line(max(1, int(error.get("line", 1)) - line_offset))
 

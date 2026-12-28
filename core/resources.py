@@ -30,7 +30,8 @@ APP_ROOT = _resource_root()   # read-only resources
 DATA_ROOT = _data_root()      # writable data
 BUNDLED_DIR = APP_ROOT / "bundled"
 ASSETS_DIR = APP_ROOT / "assets"
-SCRIPTS_DIR = DATA_ROOT / "scripts"
+BUILTIN_SCRIPTS_DIR = ASSETS_DIR / "scripts"   # read-only starter scripts, bundled
+SCRIPTS_DIR = DATA_ROOT / "scripts"            # the user's own saved scripts
 
 
 def resolve_monaco_root() -> Path:

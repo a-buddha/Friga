@@ -22,7 +22,6 @@ from PyQt6.QtWidgets import (
 from core.log_manager import LogEntry, LogManager
 from ui import theme
 
-
 _KEYWORDS = ("password", "token", "username", "email", "credentials")
 
 
@@ -87,7 +86,7 @@ class ConsolePanel(QWidget):
 
     def _append(self, entry: LogEntry) -> None:
         # moveCursor(End) drags the horizontal scrollbar back to make the (short) new
-        # line visible, even if you'd scrolled right to read a long one — save/restore
+        # line visible, even if you'd scrolled right to read a long one - save/restore
         # it so new output doesn't yank your place away.
         hbar = self._text.horizontalScrollBar()
         h_pos = hbar.value()

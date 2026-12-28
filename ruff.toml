@@ -1,0 +1,15 @@
+# Keep CI green without reformatting the whole tree: lint for real bugs, stay
+# relaxed on style. Line length is advisory here.
+line-length = 100
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E501",  # long lines (lots of explanatory comments)
+    "E402",  # deliberate late imports in main.py (scheme registration order)
+    "B008",
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["B", "E741"]

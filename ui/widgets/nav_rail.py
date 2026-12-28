@@ -1,9 +1,9 @@
-""" Left navigation rail — the launcher's section switcher.
+""" Left navigation rail - the launcher's section switcher.
 
 Each item is a checkable icon+label button; selection is exclusive and drives a
 QStackedWidget in the main window. The active item's icon is re-tinted to the
 accent to match its text (qtawesome bakes colour into the QIcon, so there's no
-:checked selector for it — we swap the icon on toggle instead).
+:checked selector for it - we swap the icon on toggle instead).
 """
 
 from __future__ import annotations

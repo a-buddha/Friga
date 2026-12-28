@@ -11,12 +11,12 @@ Two structural notes:
   localhost HTTP server. Monaco spins its language service up in a web worker built
   from a Blob URL, which ``file://`` forbids outright; a localhost server would work
   but means opening a listening socket inside a security tool, which is a bad trade.
-  The scheme has to be registered before QApplication exists — see register_scheme().
+  The scheme has to be registered before QApplication exists - see register_scheme().
 
 * Reading the editor is asynchronous (it lives in another process), but callers like
   MainWindow._write_project expect a plain string back. So every keystroke is pushed
   from JS into a Python-side mirror, and text() returns that. The Run path does not
-  trust the mirror — it re-reads from the editor first, since a user can hit Run
+  trust the mirror - it re-reads from the editor first, since a user can hit Run
   within the debounce window.
 """
 
@@ -37,7 +37,6 @@ from PyQt6.QtCore import (
 )
 from PyQt6.QtWebChannel import QWebChannel
 from PyQt6.QtWebEngineCore import (
-    QWebEngineProfile,
     QWebEngineUrlRequestJob,
     QWebEngineUrlScheme,
     QWebEngineUrlSchemeHandler,
@@ -78,7 +77,7 @@ _TYPINGS = (
 
 
 def register_scheme() -> None:
-    """Register friga:// — must run before the QApplication is constructed."""
+    """Register friga:// - must run before the QApplication is constructed."""
     if bytes(QWebEngineUrlScheme.schemeByName(SCHEME_NAME).name()) == SCHEME_NAME:
         return  # already registered (e.g. a second window, or a re-entrant import)
 

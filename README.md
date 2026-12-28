@@ -68,3 +68,7 @@ core/    the app logic including ADB, frida sessions, server deployment, APK pat
 ui/      the PyQt6 panels, the launcher shell widgets, and the Monaco editor bridge\
 assets/  the bundled Monaco editor, UI fonts and Frida typings\
 main.py  entry point
+
+## Credits
+
+The traffic-interception module (device proxy control, system CA install, and the static pinning/stack scanner), the test suite, and the GitHub Actions CI setup were developed with assistance from Claude (Anthropic).

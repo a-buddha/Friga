@@ -1,7 +1,7 @@
 """ Getting frida-server onto a device.
 Works out the device's CPU architecture, pushes the matching bundled frida-server
 binary to /data/local/tmp, starts it as root and checks it came up. It all runs on a
-worker thread so the UI stays responsive — the user just clicks one button """
+worker thread so the UI stays responsive - the user just clicks one button """
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def detect_arch(serial: str) -> DeviceArch:
         raise RuntimeError("Could not read device CPU ABI via ADB.")
     arch = frida_arch_for_abi(abi)
     if arch is None:
-        raise RuntimeError(f"Unsupported device ABI '{abi}' — no matching frida-server.")
+        raise RuntimeError(f"Unsupported device ABI '{abi}' - no matching frida-server.")
     return DeviceArch(abi=abi, frida_arch=arch)
 
 

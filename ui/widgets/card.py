@@ -1,4 +1,4 @@
-""" Card — a rounded, bordered surface with an optional title/subtitle header.
+""" Card - a rounded, bordered surface with an optional title/subtitle header.
 
 The launcher look groups content into cards rather than raw panels. Card wraps an
 existing panel widget so the panels themselves don't need to know about the styling.
